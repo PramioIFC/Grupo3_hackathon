@@ -1,2 +1,2 @@
 # Grupo3_hackathon
-dps
+git clone https://github.com/PramioIFC/Grupo3_hackathon.git
