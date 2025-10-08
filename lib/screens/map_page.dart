@@ -104,10 +104,12 @@ class _MapPageState extends State<MapPage> {
         backgroundColor: background,
         toolbarHeight: 80,
         leadingWidth: 80,
-        leading: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Image.asset('assets/Icon.png', fit: BoxFit.contain),
-        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Image.asset('assets/Icon.png', fit: BoxFit.contain),
+          ),
+        ],
       ),
       body: Stack(
         children: [
@@ -167,44 +169,106 @@ class _MapPageState extends State<MapPage> {
                                 height: 460,
                                 width: 300,
                                 child: Padding(
-                                  padding: EdgeInsets.all(16.0),
-                                  child: Column(
-                                    children: [
-                                      Text(complaints[index].title),
-                                      SizedBox(height: 16),
-                                      Text(complaints[index].description),
-                                      Spacer(),
-                                      Text(complaints[index].likes.toString()),
-                                      ElevatedButton(
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: lightBlue,
-                                          padding: const EdgeInsets.all(20),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              15,
-                                            ),
+                                  padding: const EdgeInsets.all(16.0),
+                                  child: StatefulBuilder(
+                                    builder: (context, setLocalState) {
+                                      return Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              GestureDetector(
+                                                onTap: () {
+                                                  if (dev) {
+                                                    setLocalState(() {
+                                                      if (complaints[index]
+                                                              .status <=
+                                                          2) {
+                                                        complaints[index]
+                                                            .status += 1;
+                                                      } else {
+                                                        complaints[index]
+                                                            .status = 1;
+                                                      }
+                                                    });
+                                                  }
+
+                                                  setState(() {});
+                                                },
+                                                child: Icon(
+                                                  complaints[index].status == 1
+                                                      ? Icons
+                                                          .report_problem_rounded
+                                                      : (complaints[index]
+                                                                  .status ==
+                                                              2
+                                                          ? Icons.handyman
+                                                          : Icons.stars),
+                                                  color:
+                                                      complaints[index]
+                                                                  .status ==
+                                                              1
+                                                          ? Colors.red
+                                                          : (complaints[index]
+                                                                      .status ==
+                                                                  2
+                                                              ? Colors.orange
+                                                              : Colors.green),
+                                                  size: 30,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 10),
+                                              Text(
+                                                complaints[index].title,
+                                                style: const TextStyle(
+                                                  fontSize: 20,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                        ),
-                                        onPressed: () {
-                                          setState(() {
-                                            complaints[index].likes += 1;
-                                          });
-                                        },
-                                        child: SizedBox(
-                                          width: 260,
-                                          height: 18,
-                                          child: Center(
-                                            child: Text(
-                                              "Apoiar",
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                color: Colors.white,
+                                          const SizedBox(height: 16),
+                                          Text(complaints[index].description),
+                                          const Spacer(),
+                                          Text(
+                                            'Likes: ${complaints[index].likes.toString()}',
+                                          ),
+                                          const SizedBox(height: 10),
+                                          ElevatedButton(
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: lightBlue,
+                                              padding: const EdgeInsets.all(20),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(15),
+                                              ),
+                                            ),
+                                            onPressed: () {
+                                              setLocalState(() {
+                                                complaints[index].likes += 1;
+                                              });
+                                              setState(
+                                                () {},
+                                              ); // atualiza também fora
+                                            },
+                                            child: const SizedBox(
+                                              width: 260,
+                                              height: 18,
+                                              child: Center(
+                                                child: Text(
+                                                  "Apoiar",
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                    color: Colors.white,
+                                                  ),
+                                                ),
                                               ),
                                             ),
                                           ),
-                                        ),
-                                      ),
-                                    ],
+                                        ],
+                                      );
+                                    },
                                   ),
                                 ),
                               ),
@@ -218,16 +282,26 @@ class _MapPageState extends State<MapPage> {
                       child: Column(
                         children: [
                           Icon(
-                            Icons.report_problem_rounded,
-                            color: Colors.red,
+                            complaints[index].status == 1
+                                ? Icons.report_problem_rounded
+                                : (complaints[index].status == 2
+                                    ? Icons.handyman
+                                    : Icons.stars),
+                            color:
+                                complaints[index].status == 1
+                                    ? Colors.red
+                                    : (complaints[index].status == 2
+                                        ? Colors.orange
+                                        : Colors.green),
                             size:
                                 complaints[index].likes
                                     .toDouble()
-                                    .clamp(20, 50)
+                                    .clamp(20, 40)
                                     .toDouble(),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(
+                            alignment: Alignment.center,
+                            padding: EdgeInsets.symmetric(
                               horizontal: 4,
                               vertical: 2,
                             ),
@@ -236,6 +310,7 @@ class _MapPageState extends State<MapPage> {
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
+                              textAlign: TextAlign.center,
                               complaints[index].title,
                               style: const TextStyle(
                                 fontSize: 12,
@@ -302,174 +377,196 @@ class _MapPageState extends State<MapPage> {
 
                 backgroundColor: lightGray,
                 onPressed: () {
-                  showPopupCard(
-                    context: context,
-                    builder: (context) {
-                      return PopupCard(
-                        elevation: 8,
-                        color: background,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.0),
-                        ),
-                        child: SizedBox(
-                          height: 460,
-                          width: 300,
-                          child: Padding(
-                            padding: EdgeInsets.all(16.0),
-                            child: Column(
-                              children: [
-                                Text('Relatar Problema'),
-                                SizedBox(height: 16),
-                                SizedBox(
-                                  width: 300,
-                                  child: TextField(
-                                    controller: _titleController,
-                                    decoration: InputDecoration(
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: BorderSide.none,
+                  if (tappedPoint != null) {
+                    showPopupCard(
+                      context: context,
+                      builder: (context) {
+                        return PopupCard(
+                          elevation: 8,
+                          color: background,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12.0),
+                          ),
+                          child: SizedBox(
+                            height: 460,
+                            width: 300,
+                            child: Padding(
+                              padding: EdgeInsets.all(16.0),
+                              child: Column(
+                                children: [
+                                  Text('Relatar Problema'),
+                                  SizedBox(height: 16),
+                                  SizedBox(
+                                    width: 300,
+                                    child: TextField(
+                                      controller: _titleController,
+                                      decoration: InputDecoration(
+                                        enabledBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                          borderSide: BorderSide.none,
+                                        ),
+                                        focusedBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                          borderSide: BorderSide.none,
+                                        ),
+                                        filled: true,
+                                        fillColor: lightGray,
+                                        border: InputBorder.none,
+                                        labelStyle: TextStyle(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                        floatingLabelStyle: TextStyle(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w400,
+                                          fontSize: 16,
+                                        ),
+                                        label: Text("Melhoria Sugerida"),
+                                        focusColor: darkBlue,
                                       ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: BorderSide.none,
-                                      ),
-                                      filled: true,
-                                      fillColor: lightGray,
-                                      border: InputBorder.none,
-                                      labelStyle: TextStyle(
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                      floatingLabelStyle: TextStyle(
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: 16,
-                                      ),
-                                      label: Text("Melhoria Sugerida"),
-                                      focusColor: darkBlue,
                                     ),
                                   ),
-                                ),
-                                SizedBox(height: 24),
-                                SizedBox(
-                                  width: 300,
-                                  child: TextField(
-                                    controller: _descriptionController,
-                                    maxLength: 200,
-                                    maxLines: 6,
-                                    minLines: 1,
-                                    decoration: InputDecoration(
-                                      focusColor: darkBlue,
+                                  SizedBox(height: 24),
+                                  SizedBox(
+                                    width: 300,
+                                    child: TextField(
+                                      controller: _descriptionController,
+                                      maxLength: 200,
+                                      maxLines: 6,
+                                      minLines: 1,
+                                      decoration: InputDecoration(
+                                        focusColor: darkBlue,
 
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: BorderSide.none,
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        borderSide: BorderSide.none,
-                                      ),
-                                      filled: true,
+                                        enabledBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                          borderSide: BorderSide.none,
+                                        ),
+                                        focusedBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                          borderSide: BorderSide.none,
+                                        ),
+                                        filled: true,
 
-                                      fillColor: lightGray,
-                                      border: InputBorder.none,
-                                      labelStyle: TextStyle(
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                      floatingLabelStyle: TextStyle(
-                                        color: Colors.black,
+                                        fillColor: lightGray,
+                                        border: InputBorder.none,
+                                        labelStyle: TextStyle(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                        floatingLabelStyle: TextStyle(
+                                          color: Colors.black,
 
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: 16,
-                                      ),
+                                          fontWeight: FontWeight.w400,
+                                          fontSize: 16,
+                                        ),
 
-                                      label: Text("Descrição"),
+                                        label: Text("Descrição"),
+                                      ),
                                     ),
                                   ),
-                                ),
-                                Spacer(),
-                                ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: lightBlue,
-                                    padding: const EdgeInsets.all(20),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(15),
+                                  Spacer(),
+                                  ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: lightBlue,
+                                      padding: const EdgeInsets.all(20),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(15),
+                                      ),
                                     ),
-                                  ),
-                                  onPressed: () async {
-                                    setState(() {
-                                      if (_titleController.text.length > 10) {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).clearSnackBars();
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              "O título é grande demais",
+                                    onPressed: () async {
+                                      setState(() {
+                                        if (_titleController.text.length > 20) {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).clearSnackBars();
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                "O título é grande demais",
+                                              ),
                                             ),
-                                          ),
-                                        );
-                                      } else if (_titleController
-                                              .text
-                                              .isNotEmpty &&
-                                          _descriptionController
-                                              .text
-                                              .isNotEmpty) {
-                                        complaints.add(
-                                          Complaint(
-                                            title: _titleController.text,
-                                            description:
-                                                _descriptionController.text,
-                                            lat: tappedPoint!.latitude,
-                                            lon: tappedPoint!.longitude,
-                                            likes: 0,
-                                          ),
-                                        );
-                                        tappedPoint = null;
-                                        Navigator.pop(context);
-                                      } else {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).clearSnackBars();
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              "Preencha os dois campos para continuar",
+                                          );
+                                        } else if (_titleController
+                                                .text
+                                                .isNotEmpty &&
+                                            _descriptionController
+                                                .text
+                                                .isNotEmpty) {
+                                          complaints.add(
+                                            Complaint(
+                                              title: _titleController.text,
+                                              description:
+                                                  _descriptionController.text,
+                                              lat: tappedPoint!.latitude,
+                                              lon: tappedPoint!.longitude,
+                                              likes: 0,
+                                              status: 1,
                                             ),
+                                          );
+                                          tappedPoint = null;
+                                          _titleController.text = "";
+                                          _descriptionController.text = "";
+                                          Navigator.pop(context);
+                                        } else {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).clearSnackBars();
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                "Preencha os dois campos para continuar",
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                      });
+                                    },
+                                    child: SizedBox(
+                                      width: 260,
+                                      height: 18,
+                                      child: Center(
+                                        child: Text(
+                                          "Enviar",
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: Colors.white,
                                           ),
-                                        );
-                                      }
-                                    });
-                                  },
-                                  child: SizedBox(
-                                    width: 260,
-                                    height: 18,
-                                    child: Center(
-                                      child: Text(
-                                        "Enviar",
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: Colors.white,
                                         ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
+                        );
+                      },
+                      alignment: Alignment.center,
+                      useSafeArea: true,
+                      dimBackground: true,
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).clearSnackBars();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          "Selecione um local próximo para relatar um problema",
                         ),
-                      );
-                    },
-                    alignment: Alignment.center,
-                    useSafeArea: true,
-                    dimBackground: true,
-                  );
+                      ),
+                    );
+                  }
                 },
                 tooltip: 'Relatar Problema em Sua Posição',
                 child: Icon(Icons.message, color: darkBlue, size: 32),

@@ -118,8 +118,18 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
             onPressed: () {
-              if (_controllerUser.text == "" &&
-                  _controllerPassword.text == "") {
+              if (_controllerUser.text == "User" &&
+                  _controllerPassword.text == "123") {
+                dev = false;
+                Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (context) => const MapPage(),
+                  ),
+                );
+              } else if (_controllerUser.text == "Dev" &&
+                  _controllerPassword.text == "123") {
+                dev = true;
                 Navigator.push(
                   context,
                   MaterialPageRoute<void>(
