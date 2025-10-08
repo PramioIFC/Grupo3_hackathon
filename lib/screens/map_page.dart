@@ -1,6 +1,5 @@
-import 'package:conecta_voz/dao/complaints_dao.dart';
 import 'package:conecta_voz/main.dart';
-import 'package:conecta_voz/model/complaint_model.dart';
+
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -27,16 +26,6 @@ class _MapPageState extends State<MapPage> {
   LatLng? _currentPosition;
   StreamSubscription<Position>? _positionStream;
   LatLng? tappedPoint;
-
-  // Adicione esta variável para controlar o future do banco de dados
-  Future<List<Map<dynamic, dynamic>>>? _complaintsFuture;
-
-  // Novo método para carregar as reclamações
-  void _loadComplaints() {
-    setState(() {
-      _complaintsFuture = findAll();
-    });
-  }
 
   Future<void> _getCurrentLocationAndMoveMap() async {
     try {
@@ -100,7 +89,6 @@ class _MapPageState extends State<MapPage> {
 
     _getCurrentLocationAndMoveMap();
     _startLocationTracking();
-    _loadComplaints(); // Carrega as reclamações ao iniciar
   }
 
   @override
@@ -111,6 +99,7 @@ class _MapPageState extends State<MapPage> {
 
   @override
   Widget build(BuildContext context) {
+    double currentZoom = _mapController.camera.zoom;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: background,
@@ -145,57 +134,45 @@ class _MapPageState extends State<MapPage> {
                 userAgentPackageName: 'com.example.conecta_voz',
               ),
 
-              /*FutureBuilder<List<Map<dynamic, dynamic>>>(
-                initialData: const [],
-                future: findAll(),
-                builder: (context, snapshot) {
-                  switch (snapshot.connectionState) {
-                    case ConnectionState.waiting:
-                    case ConnectionState.active:
-                      return Center(child: CircularProgressIndicator());
-                    case ConnectionState.none:
-                      debugPrint("Conexão não estabelecida");
-                    case ConnectionState.done:
-                      List<Map<String, dynamic>> complaints =
-                          (snapshot.data as List<Map<dynamic, dynamic>>)
-                                      .toString()
-                                      .trim() ==
-                                  "[]".trim()
-                              ? [{}]
-                              : snapshot.data as List<Map<String, dynamic>>;
-
-                      return ListView.builder(
-                        itemCount: complaints.length,
-                        itemBuilder: (context, index) {
-                          if (snapshot.data.toString().trim() == "[]".trim()) {
-                            return Text("");
-                          }
-                          return MarkerLayer(
-                            markers: [
-                              Marker(
-                                child: Text("A"),
-                                point: LatLng(-27.509364, 52.128928),
-                              ),
-                            ],
-                          );
-                        },
-                      );
-                  }
-                  return Text("Erro desconhecido");
-                },
-              ),*/
               MarkerLayer(
-                markers: [
-                  Marker(
-                    point: LatLng(-27.2019498, -52.085467000000025),
-                    child: Icon(
-                      Icons.stars_rounded,
-                      size: 30,
-                      color: Colors.amber,
+                markers: List.generate(complaints.length, (index) {
+                  return Marker(
+                    point: LatLng(complaints[index].lat, complaints[index].lon),
+                    width: 80,
+                    height: 80,
+                    child: GestureDetector(
+                      onTap: () {},
+                      child: Column(
+                        children: [
+                          const Icon(
+                            Icons.report_problem_rounded,
+                            color: Colors.red,
+                            size: 30,
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: background,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              complaints[index].title,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  );
+                }),
               ),
+
               if (_currentPosition != null)
                 MarkerLayer(
                   markers: [
@@ -341,14 +318,20 @@ class _MapPageState extends State<MapPage> {
                                     ),
                                   ),
                                   onPressed: () async {
-                                    final newComplaint = Complaint(
-                                      title: _titleController.text,
-                                      description: _descriptionController.text,
-                                      position: tappedPoint.toString(),
+                                    setState(() {
+                                      complaints.add(
+                                        Complaint(
+                                          title: _titleController.text,
+                                          description:
+                                              _descriptionController.text,
+                                          lat: tappedPoint!.latitude,
+                                          lon: tappedPoint!.longitude,
+                                        ),
+                                      );
+                                    });
+                                    print(
+                                      complaints[complaints.length - 1].title,
                                     );
-
-                                    await insertComplaint(newComplaint);
-                                    _loadComplaints(); // Recarrega os dados do mapa
                                     Navigator.pop(context);
                                   },
                                   child: SizedBox(
@@ -389,38 +372,6 @@ class _MapPageState extends State<MapPage> {
         onPressed: _getCurrentLocationAndMoveMap,
         tooltip: 'Localização Atual',
         child: Icon(Icons.my_location, color: darkBlue, size: 32),
-      ),
-      bottomNavigationBar: FutureBuilder<List<Map<dynamic, dynamic>>>(
-        initialData: const [],
-        future: findAll(),
-        builder: (context, snapshot) {
-          switch (snapshot.connectionState) {
-            case ConnectionState.waiting:
-            case ConnectionState.active:
-              return Center(child: CircularProgressIndicator());
-            case ConnectionState.none:
-              debugPrint("Conexão não estabelecida");
-            case ConnectionState.done:
-              List<Map<String, dynamic>> complaints =
-                  (snapshot.data as List<Map<dynamic, dynamic>>)
-                              .toString()
-                              .trim() ==
-                          "[]".trim()
-                      ? [{}]
-                      : snapshot.data as List<Map<String, dynamic>>;
-
-              return ListView.builder(
-                itemCount: complaints.length,
-                itemBuilder: (context, index) {
-                  if (snapshot.data.toString().trim() == "[]".trim()) {
-                    return Text("");
-                  }
-                  return Text(complaints[index]['position']?.toString() ?? "");
-                },
-              );
-          }
-          return Text("Erro desconhecido");
-        },
       ),
     );
   }

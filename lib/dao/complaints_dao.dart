@@ -30,7 +30,8 @@ Future<List<Complaint>> getAllComplaints() async {
     return Complaint(
       title: maps[i]['title'],
       description: maps[i]['description'],
-      position: maps[i]['position'],
+      lat: maps[i]['lat'],
+      lon: maps[i]['lon'],
     );
   });
 }

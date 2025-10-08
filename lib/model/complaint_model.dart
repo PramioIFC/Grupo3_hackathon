@@ -1,24 +1,22 @@
-import 'dart:ffi';
-
-import 'package:latlong2/latlong.dart';
-
 class Complaint {
   String title;
   String description;
-  String position;
+  double lat;
+  double lon;
 
   Complaint({
     required this.title,
     required this.description,
-    required this.position,
+    required this.lat,
+    required this.lon,
   });
 
   Map<String, Object?> toMap() {
-    return {'title': title, 'description': description, 'position': position};
+    return {'title': title, 'description': description, 'lat': lat, 'lon': lon};
   }
 
   @override
   String toString() {
-    return 'Compaint{title: $title, description: $description, position: $position}';
+    return 'Compaint{title: $title, description: $description, lat: $lat, lon: $lon}';
   }
 }

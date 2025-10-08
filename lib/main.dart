@@ -7,6 +7,24 @@ Color gray = Color.fromARGB(255, 65, 73, 85);
 Color lightGray = Color.fromARGB(255, 208, 208, 208);
 Color background = Color.fromARGB(255, 232, 232, 232);
 
+class Complaint {
+  String title;
+  String description;
+  double lat;
+  double lon;
+
+  Complaint({
+    required this.title,
+    required this.description,
+    required this.lat,
+    required this.lon,
+  });
+}
+
+List<Complaint> complaints = [
+  Complaint(title: "Teste", description: "Descroção", lat: -27, lon: 52),
+];
+
 void main() {
   runApp(const MainApp());
 }
