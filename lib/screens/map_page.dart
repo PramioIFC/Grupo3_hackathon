@@ -1,4 +1,6 @@
+import 'package:conecta_voz/dao/complaints_dao.dart';
 import 'package:conecta_voz/main.dart';
+import 'package:conecta_voz/model/complaint_model.dart';
 
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -26,6 +28,60 @@ class _MapPageState extends State<MapPage> {
   LatLng? _currentPosition;
   StreamSubscription<Position>? _positionStream;
   LatLng? tappedPoint;
+
+  List<Complaint> _complaints = [];
+
+  Future<void> _loadComplaints() async {
+    final List<Map<dynamic, dynamic>> rawData = await findAll();
+
+    final List<Map<String, dynamic>> complaintsMap =
+        rawData.map((map) {
+          return Map<String, dynamic>.from(map);
+        }).toList();
+
+    final List<Complaint> complaintsList =
+        complaintsMap.map((map) {
+          return Complaint.fromMap(map);
+        }).toList();
+
+    if (mounted) {
+      setState(() {
+        _complaints = complaintsList;
+      });
+    }
+  }
+
+  //Inserir sala no bd local de partidas
+  Future<void> _insertNewComplaint(complaint) async {
+    await insertComplaint(complaint);
+    _loadComplaints();
+  }
+
+  Future<void> _updateComplaintStatus(Complaint complaint) async {
+    // Lógica para ciclar o status (ex: 1 -> 2 -> 3 -> 1)
+    if (complaint.status < 3) {
+      complaint.status += 1;
+    } else {
+      complaint.status = 1;
+    }
+
+    // Chama a função do DAO para salvar a alteração no banco de dados
+    await updateComplaint(complaint);
+
+    // Recarrega a lista do banco para garantir que a UI esteja 100% atualizada
+    await _loadComplaints();
+  }
+
+  Future<void> _updateComplaintLikes(Complaint complaint) async {
+    // Adiciona +1 ao número de likes
+    complaint.likes += 1;
+
+    // Usa a mesma função do DAO para salvar a alteração no banco
+    await updateComplaint(complaint);
+
+    // Recarrega a lista para atualizar a UI com o novo número de likes
+    await _loadComplaints();
+  }
 
   Future<void> _getCurrentLocationAndMoveMap() async {
     try {
@@ -89,6 +145,7 @@ class _MapPageState extends State<MapPage> {
 
     _getCurrentLocationAndMoveMap();
     _startLocationTracking();
+    _loadComplaints();
   }
 
   @override
@@ -121,9 +178,15 @@ class _MapPageState extends State<MapPage> {
               initialZoom: 9.2,
 
               onTap: (tapPosition, point) {
-                setState(() {
-                  tappedPoint = point;
-                });
+                if (Distance().distance(point, _currentPosition!) < 50) {
+                  setState(() {
+                    tappedPoint = point;
+                  });
+                } else {
+                  setState(() {
+                    tappedPoint = null;
+                  });
+                }
               },
               interactionOptions: const InteractionOptions(
                 flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
@@ -149,9 +212,10 @@ class _MapPageState extends State<MapPage> {
                 ),
 
               MarkerLayer(
-                markers: List.generate(complaints.length, (index) {
+                markers: List.generate(_complaints.length, (index) {
+                  final complaint = _complaints[index];
                   return Marker(
-                    point: LatLng(complaints[index].lat, complaints[index].lon),
+                    point: LatLng(complaint.lat, complaint.lon),
                     width: 80,
                     height: 80,
                     child: GestureDetector(
@@ -179,39 +243,24 @@ class _MapPageState extends State<MapPage> {
                                                 MainAxisAlignment.center,
                                             children: [
                                               GestureDetector(
-                                                onTap: () {
+                                                onTap: () async {
                                                   if (dev) {
-                                                    setLocalState(() {
-                                                      if (complaints[index]
-                                                              .status <=
-                                                          2) {
-                                                        complaints[index]
-                                                            .status += 1;
-                                                      } else {
-                                                        complaints[index]
-                                                            .status = 1;
-                                                      }
-                                                    });
+                                                    await _updateComplaintStatus(
+                                                      complaint,
+                                                    );
                                                   }
-
-                                                  setState(() {});
                                                 },
                                                 child: Icon(
-                                                  complaints[index].status == 1
+                                                  complaint.status == 1
                                                       ? Icons
                                                           .report_problem_rounded
-                                                      : (complaints[index]
-                                                                  .status ==
-                                                              2
+                                                      : (complaint.status == 2
                                                           ? Icons.handyman
                                                           : Icons.stars),
                                                   color:
-                                                      complaints[index]
-                                                                  .status ==
-                                                              1
+                                                      complaint.status == 1
                                                           ? Colors.red
-                                                          : (complaints[index]
-                                                                      .status ==
+                                                          : (complaint.status ==
                                                                   2
                                                               ? Colors.orange
                                                               : Colors.green),
@@ -220,7 +269,7 @@ class _MapPageState extends State<MapPage> {
                                               ),
                                               const SizedBox(width: 10),
                                               Text(
-                                                complaints[index].title,
+                                                complaint.title,
                                                 style: const TextStyle(
                                                   fontSize: 20,
                                                   fontWeight: FontWeight.bold,
@@ -229,10 +278,10 @@ class _MapPageState extends State<MapPage> {
                                             ],
                                           ),
                                           const SizedBox(height: 16),
-                                          Text(complaints[index].description),
+                                          Text(complaint.description),
                                           const Spacer(),
                                           Text(
-                                            'Likes: ${complaints[index].likes.toString()}',
+                                            'Likes: ${complaint.likes.toString()}',
                                           ),
                                           const SizedBox(height: 10),
                                           ElevatedButton(
@@ -244,13 +293,10 @@ class _MapPageState extends State<MapPage> {
                                                     BorderRadius.circular(15),
                                               ),
                                             ),
-                                            onPressed: () {
-                                              setLocalState(() {
-                                                complaints[index].likes += 1;
-                                              });
-                                              setState(
-                                                () {},
-                                              ); // atualiza também fora
+                                            onPressed: () async {
+                                              await _updateComplaintLikes(
+                                                complaint,
+                                              );
                                             },
                                             child: const SizedBox(
                                               width: 260,
@@ -282,19 +328,19 @@ class _MapPageState extends State<MapPage> {
                       child: Column(
                         children: [
                           Icon(
-                            complaints[index].status == 1
+                            complaint.status == 1
                                 ? Icons.report_problem_rounded
-                                : (complaints[index].status == 2
+                                : (complaint.status == 2
                                     ? Icons.handyman
                                     : Icons.stars),
                             color:
-                                complaints[index].status == 1
+                                complaint.status == 1
                                     ? Colors.red
-                                    : (complaints[index].status == 2
+                                    : (complaint.status == 2
                                         ? Colors.orange
                                         : Colors.green),
                             size:
-                                complaints[index].likes
+                                complaint.likes
                                     .toDouble()
                                     .clamp(20, 40)
                                     .toDouble(),
@@ -311,7 +357,7 @@ class _MapPageState extends State<MapPage> {
                             ),
                             child: Text(
                               textAlign: TextAlign.center,
-                              complaints[index].title,
+                              complaint.title,
                               style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -502,17 +548,17 @@ class _MapPageState extends State<MapPage> {
                                             _descriptionController
                                                 .text
                                                 .isNotEmpty) {
-                                          complaints.add(
-                                            Complaint(
-                                              title: _titleController.text,
-                                              description:
-                                                  _descriptionController.text,
-                                              lat: tappedPoint!.latitude,
-                                              lon: tappedPoint!.longitude,
-                                              likes: 0,
-                                              status: 1,
-                                            ),
+                                          final newComplaint = Complaint(
+                                            title: _titleController.text,
+                                            description:
+                                                _descriptionController.text,
+                                            lat: tappedPoint!.latitude,
+                                            lon: tappedPoint!.longitude,
+                                            likes: 0,
+                                            status: 1,
                                           );
+                                          _insertNewComplaint((newComplaint));
+
                                           tappedPoint = null;
                                           _titleController.text = "";
                                           _descriptionController.text = "";

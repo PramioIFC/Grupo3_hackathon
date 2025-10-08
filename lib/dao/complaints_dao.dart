@@ -21,17 +21,13 @@ Future<int> deleteByTitle(String title) async {
   return db.delete('complaints', where: 'title = ?', whereArgs: [title]);
 }
 
-Future<List<Complaint>> getAllComplaints() async {
-  final Database db = await getDatabase();
+Future<void> updateComplaint(Complaint complaint) async {
+  final db = await getDatabase();
 
-  final List<Map<String, dynamic>> maps = await db.query('complaints');
-
-  return List.generate(maps.length, (i) {
-    return Complaint(
-      title: maps[i]['title'],
-      description: maps[i]['description'],
-      lat: maps[i]['lat'],
-      lon: maps[i]['lon'],
-    );
-  });
+  await db.update(
+    'complaints',
+    complaint.toMap(),
+    where: 'title = ?',
+    whereArgs: [complaint.title],
+  );
 }

@@ -8,35 +8,6 @@ Color lightGray = Color.fromARGB(255, 208, 208, 208);
 Color background = Color.fromARGB(255, 232, 232, 232);
 bool dev = true;
 
-class Complaint {
-  String title;
-  String description;
-  double lat;
-  double lon;
-  int status;
-  int likes;
-
-  Complaint({
-    required this.title,
-    required this.description,
-    required this.lat,
-    required this.lon,
-    required this.status,
-    required this.likes,
-  });
-}
-
-List<Complaint> complaints = [
-  Complaint(
-    title: "Teste",
-    description: "Descroção",
-    lat: -27,
-    lon: 52,
-    likes: 12,
-    status: 1,
-  ),
-];
-
 void main() {
   runApp(const MainApp());
 }
