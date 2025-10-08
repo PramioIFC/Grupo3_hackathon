@@ -46,6 +46,8 @@ class _LoginPageState extends State<LoginPage> {
             child: SizedBox(
               width: 300,
               child: TextField(
+                cursorColor: darkBlue,
+
                 controller: _controllerUser,
                 decoration: InputDecoration(
                   enabledBorder: OutlineInputBorder(
@@ -121,6 +123,8 @@ class _LoginPageState extends State<LoginPage> {
               if (_controllerUser.text == "User" &&
                   _controllerPassword.text == "123") {
                 dev = false;
+                _controllerUser.text = "";
+                _controllerPassword.text = "";
                 Navigator.push(
                   context,
                   MaterialPageRoute<void>(
@@ -130,6 +134,8 @@ class _LoginPageState extends State<LoginPage> {
               } else if (_controllerUser.text == "Dev" &&
                   _controllerPassword.text == "123") {
                 dev = true;
+                _controllerUser.text = "";
+                _controllerPassword.text = "";
                 Navigator.push(
                   context,
                   MaterialPageRoute<void>(

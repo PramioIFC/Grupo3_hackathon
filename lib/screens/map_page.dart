@@ -29,6 +29,8 @@ class _MapPageState extends State<MapPage> {
   StreamSubscription<Position>? _positionStream;
   LatLng? tappedPoint;
 
+  double _currentZoom = 9.2;
+
   List<Complaint> _complaints = [];
 
   Future<void> _loadComplaints() async {
@@ -175,7 +177,14 @@ class _MapPageState extends State<MapPage> {
 
             options: MapOptions(
               initialCenter: LatLng(-27.509364, 52.128928),
-              initialZoom: 9.2,
+              initialZoom: _currentZoom,
+              onPositionChanged: (position, hasGesture) {
+                if (hasGesture && position.zoom != null) {
+                  setState(() {
+                    _currentZoom = position.zoom!;
+                  });
+                }
+              },
 
               onTap: (tapPosition, point) {
                 if (Distance().distance(point, _currentPosition!) < 50) {
@@ -214,160 +223,180 @@ class _MapPageState extends State<MapPage> {
               MarkerLayer(
                 markers: List.generate(_complaints.length, (index) {
                   final complaint = _complaints[index];
-                  return Marker(
-                    point: LatLng(complaint.lat, complaint.lon),
-                    width: 80,
-                    height: 80,
-                    child: GestureDetector(
-                      onTap: () {
-                        showPopupCard(
-                          context: context,
-                          builder: (context) {
-                            return PopupCard(
-                              elevation: 8,
-                              color: background,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12.0),
-                              ),
-                              child: SizedBox(
-                                height: 460,
-                                width: 300,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(16.0),
-                                  child: StatefulBuilder(
-                                    builder: (context, setLocalState) {
-                                      return Column(
-                                        children: [
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
+
+                  return (complaint.likes < 15 && _currentZoom > 18.5 ||
+                          complaint.likes >= 15 &&
+                              complaint.likes < 30 &&
+                              _currentZoom > 17 ||
+                          complaint.likes >= 30 &&
+                              complaint.likes < 40 &&
+                              _currentZoom > 16.5 ||
+                          complaint.likes >= 40 && _currentZoom > 15.8)
+                      ? Marker(
+                        point: LatLng(complaint.lat, complaint.lon),
+                        width: 80,
+                        height: 80,
+                        child: GestureDetector(
+                          onTap: () {
+                            showPopupCard(
+                              context: context,
+                              builder: (context) {
+                                return PopupCard(
+                                  elevation: 8,
+                                  color: background,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12.0),
+                                  ),
+                                  child: SizedBox(
+                                    height: 460,
+                                    width: 300,
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(16.0),
+                                      child: StatefulBuilder(
+                                        builder: (context, setLocalState) {
+                                          return Column(
                                             children: [
-                                              GestureDetector(
-                                                onTap: () async {
-                                                  if (dev) {
-                                                    await _updateComplaintStatus(
-                                                      complaint,
-                                                    );
-                                                  }
-                                                },
-                                                child: Icon(
-                                                  complaint.status == 1
-                                                      ? Icons
-                                                          .report_problem_rounded
-                                                      : (complaint.status == 2
-                                                          ? Icons.handyman
-                                                          : Icons.stars),
-                                                  color:
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  GestureDetector(
+                                                    onTap: () async {
+                                                      if (dev) {
+                                                        await _updateComplaintStatus(
+                                                          complaint,
+                                                        );
+                                                        setLocalState(() {});
+                                                      }
+                                                    },
+                                                    child: Icon(
                                                       complaint.status == 1
-                                                          ? Colors.red
+                                                          ? Icons
+                                                              .report_problem_rounded
                                                           : (complaint.status ==
                                                                   2
-                                                              ? Colors.orange
-                                                              : Colors.green),
-                                                  size: 30,
-                                                ),
+                                                              ? Icons.handyman
+                                                              : Icons.stars),
+                                                      color:
+                                                          complaint.status == 1
+                                                              ? Colors.red
+                                                              : (complaint.status ==
+                                                                      2
+                                                                  ? Colors
+                                                                      .orange
+                                                                  : Colors
+                                                                      .green),
+                                                      size: 30,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 10),
+                                                  Text(
+                                                    complaint.title,
+                                                    style: const TextStyle(
+                                                      fontSize: 20,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
-                                              const SizedBox(width: 10),
+                                              const SizedBox(height: 16),
+                                              Text(complaint.description),
+                                              const Spacer(),
                                               Text(
-                                                complaint.title,
-                                                style: const TextStyle(
-                                                  fontSize: 20,
-                                                  fontWeight: FontWeight.bold,
+                                                'Likes: ${complaint.likes.toString()}',
+                                              ),
+                                              const SizedBox(height: 10),
+                                              ElevatedButton(
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor: lightBlue,
+                                                  padding: const EdgeInsets.all(
+                                                    20,
+                                                  ),
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          15,
+                                                        ),
+                                                  ),
                                                 ),
-                                              ),
-                                            ],
-                                          ),
-                                          const SizedBox(height: 16),
-                                          Text(complaint.description),
-                                          const Spacer(),
-                                          Text(
-                                            'Likes: ${complaint.likes.toString()}',
-                                          ),
-                                          const SizedBox(height: 10),
-                                          ElevatedButton(
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: lightBlue,
-                                              padding: const EdgeInsets.all(20),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(15),
-                                              ),
-                                            ),
-                                            onPressed: () async {
-                                              await _updateComplaintLikes(
-                                                complaint,
-                                              );
-                                            },
-                                            child: const SizedBox(
-                                              width: 260,
-                                              height: 18,
-                                              child: Center(
-                                                child: Text(
-                                                  "Apoiar",
-                                                  style: TextStyle(
-                                                    fontSize: 14,
-                                                    color: Colors.white,
+                                                onPressed: () async {
+                                                  await _updateComplaintLikes(
+                                                    complaint,
+                                                  );
+                                                  setLocalState(() {});
+                                                },
+                                                child: const SizedBox(
+                                                  width: 260,
+                                                  height: 18,
+                                                  child: Center(
+                                                    child: Text(
+                                                      "Apoiar",
+                                                      style: TextStyle(
+                                                        fontSize: 14,
+                                                        color: Colors.white,
+                                                      ),
+                                                    ),
                                                   ),
                                                 ),
                                               ),
-                                            ),
-                                          ),
-                                        ],
-                                      );
-                                    },
+                                            ],
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                              alignment: Alignment.center,
+                              useSafeArea: true,
+                              dimBackground: true,
+                            );
+                          },
+                          child: Column(
+                            children: [
+                              Icon(
+                                complaint.status == 1
+                                    ? Icons.report_problem_rounded
+                                    : (complaint.status == 2
+                                        ? Icons.handyman
+                                        : Icons.stars),
+                                color:
+                                    complaint.status == 1
+                                        ? Colors.red
+                                        : (complaint.status == 2
+                                            ? Colors.orange
+                                            : Colors.green),
+                                size:
+                                    complaint.likes
+                                        .toDouble()
+                                        .clamp(20, 40)
+                                        .toDouble(),
+                              ),
+                              Container(
+                                alignment: Alignment.center,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: background,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  textAlign: TextAlign.center,
+                                  complaint.title,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
-                            );
-                          },
-                          alignment: Alignment.center,
-                          useSafeArea: true,
-                          dimBackground: true,
-                        );
-                      },
-                      child: Column(
-                        children: [
-                          Icon(
-                            complaint.status == 1
-                                ? Icons.report_problem_rounded
-                                : (complaint.status == 2
-                                    ? Icons.handyman
-                                    : Icons.stars),
-                            color:
-                                complaint.status == 1
-                                    ? Colors.red
-                                    : (complaint.status == 2
-                                        ? Colors.orange
-                                        : Colors.green),
-                            size:
-                                complaint.likes
-                                    .toDouble()
-                                    .clamp(20, 40)
-                                    .toDouble(),
+                            ],
                           ),
-                          Container(
-                            alignment: Alignment.center,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: background,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              textAlign: TextAlign.center,
-                              complaint.title,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
+                        ),
+                      )
+                      : Marker(child: Text(""), point: LatLng(0, 0));
                 }),
               ),
 
@@ -440,7 +469,12 @@ class _MapPageState extends State<MapPage> {
                               padding: EdgeInsets.all(16.0),
                               child: Column(
                                 children: [
-                                  Text('Relatar Problema'),
+                                  Text(
+                                    'Relatar Problema',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                   SizedBox(height: 16),
                                   SizedBox(
                                     width: 300,

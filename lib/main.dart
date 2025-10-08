@@ -18,8 +18,17 @@ class MainApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      theme: ThemeData(
+        scaffoldBackgroundColor: background,
+
+        textSelectionTheme: TextSelectionThemeData(
+          cursorColor: darkBlue,
+          selectionColor: darkBlue.withOpacity(0.4),
+          selectionHandleColor: darkBlue,
+        ),
+      ),
       title: 'Conecta Voz',
-      theme: ThemeData(scaffoldBackgroundColor: background),
+
       home: LoginPage(),
       debugShowCheckedModeBanner: false,
     );
