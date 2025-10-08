@@ -99,7 +99,6 @@ class _MapPageState extends State<MapPage> {
 
   @override
   Widget build(BuildContext context) {
-    double currentZoom = _mapController.camera.zoom;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: background,
@@ -133,6 +132,19 @@ class _MapPageState extends State<MapPage> {
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'com.example.conecta_voz',
               ),
+              if (_currentPosition != null)
+                CircleLayer(
+                  circles: [
+                    CircleMarker(
+                      point: _currentPosition!,
+                      radius: 50,
+                      color: lightBlue.withOpacity(0.2),
+                      borderColor: lightBlue,
+                      borderStrokeWidth: 2,
+                      useRadiusInMeter: true,
+                    ),
+                  ],
+                ),
 
               MarkerLayer(
                 markers: List.generate(complaints.length, (index) {
@@ -141,13 +153,78 @@ class _MapPageState extends State<MapPage> {
                     width: 80,
                     height: 80,
                     child: GestureDetector(
-                      onTap: () {},
+                      onTap: () {
+                        showPopupCard(
+                          context: context,
+                          builder: (context) {
+                            return PopupCard(
+                              elevation: 8,
+                              color: background,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12.0),
+                              ),
+                              child: SizedBox(
+                                height: 460,
+                                width: 300,
+                                child: Padding(
+                                  padding: EdgeInsets.all(16.0),
+                                  child: Column(
+                                    children: [
+                                      Text(complaints[index].title),
+                                      SizedBox(height: 16),
+                                      Text(complaints[index].description),
+                                      Spacer(),
+                                      Text(complaints[index].likes.toString()),
+                                      ElevatedButton(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: lightBlue,
+                                          padding: const EdgeInsets.all(20),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              15,
+                                            ),
+                                          ),
+                                        ),
+                                        onPressed: () {
+                                          setState(() {
+                                            complaints[index].likes += 1;
+                                          });
+                                        },
+                                        child: SizedBox(
+                                          width: 260,
+                                          height: 18,
+                                          child: Center(
+                                            child: Text(
+                                              "Apoiar",
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                          alignment: Alignment.center,
+                          useSafeArea: true,
+                          dimBackground: true,
+                        );
+                      },
                       child: Column(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.report_problem_rounded,
                             color: Colors.red,
-                            size: 30,
+                            size:
+                                complaints[index].likes
+                                    .toDouble()
+                                    .clamp(20, 50)
+                                    .toDouble(),
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -196,15 +273,18 @@ class _MapPageState extends State<MapPage> {
                       point: tappedPoint!,
                       width: 248,
                       height: 50,
-                      child: Column(
-                        children: [
-                          Text("Relatar Problema"),
-                          Icon(
-                            Icons.add_location_rounded,
-                            size: 22,
-                            color: darkBlue,
-                          ),
-                        ],
+                      child: GestureDetector(
+                        onTap: () {},
+                        child: Column(
+                          children: [
+                            Text("Relatar Problema"),
+                            Icon(
+                              Icons.add_location_rounded,
+                              size: 22,
+                              color: darkBlue,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -319,20 +399,52 @@ class _MapPageState extends State<MapPage> {
                                   ),
                                   onPressed: () async {
                                     setState(() {
-                                      complaints.add(
-                                        Complaint(
-                                          title: _titleController.text,
-                                          description:
-                                              _descriptionController.text,
-                                          lat: tappedPoint!.latitude,
-                                          lon: tappedPoint!.longitude,
-                                        ),
-                                      );
+                                      if (_titleController.text.length > 10) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).clearSnackBars();
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              "O título é grande demais",
+                                            ),
+                                          ),
+                                        );
+                                      } else if (_titleController
+                                              .text
+                                              .isNotEmpty &&
+                                          _descriptionController
+                                              .text
+                                              .isNotEmpty) {
+                                        complaints.add(
+                                          Complaint(
+                                            title: _titleController.text,
+                                            description:
+                                                _descriptionController.text,
+                                            lat: tappedPoint!.latitude,
+                                            lon: tappedPoint!.longitude,
+                                            likes: 0,
+                                          ),
+                                        );
+                                        tappedPoint = null;
+                                        Navigator.pop(context);
+                                      } else {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).clearSnackBars();
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              "Preencha os dois campos para continuar",
+                                            ),
+                                          ),
+                                        );
+                                      }
                                     });
-                                    print(
-                                      complaints[complaints.length - 1].title,
-                                    );
-                                    Navigator.pop(context);
                                   },
                                   child: SizedBox(
                                     width: 260,

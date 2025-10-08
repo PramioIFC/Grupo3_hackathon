@@ -12,17 +12,25 @@ class Complaint {
   String description;
   double lat;
   double lon;
+  int likes;
 
   Complaint({
     required this.title,
     required this.description,
     required this.lat,
     required this.lon,
+    required this.likes,
   });
 }
 
 List<Complaint> complaints = [
-  Complaint(title: "Teste", description: "Descroção", lat: -27, lon: 52),
+  Complaint(
+    title: "Teste",
+    description: "Descroção",
+    lat: -27,
+    lon: 52,
+    likes: 12,
+  ),
 ];
 
 void main() {
