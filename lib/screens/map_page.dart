@@ -87,28 +87,22 @@ class _MapPageState extends State<MapPage> {
   }
 
   Future<void> _updateComplaintStatus(Complaint complaint) async {
-    // Lógica para ciclar o status (ex: 1 -> 2 -> 3 -> 1)
     if (complaint.status < 3) {
       complaint.status += 1;
     } else {
       complaint.status = 1;
     }
 
-    // Chama a função do DAO para salvar a alteração no banco de dados
     await updateComplaint(complaint);
 
-    // Recarrega a lista do banco para garantir que a UI esteja 100% atualizada
     await _loadComplaints();
   }
 
   Future<void> _updateComplaintLikes(Complaint complaint) async {
-    // Adiciona +1 ao número de likes
     complaint.likes += 1;
 
-    // Usa a mesma função do DAO para salvar a alteração no banco
     await updateComplaint(complaint);
 
-    // Recarrega a lista para atualizar a UI com o novo número de likes
     await _loadComplaints();
   }
 
@@ -363,7 +357,40 @@ class _MapPageState extends State<MapPage> {
                                                     ),
                                                   ),
                                                 ),
-                                              const Spacer(),
+                                              Spacer(),
+                                              dev
+                                                  ? ElevatedButtonTheme(
+                                                    data: ElevatedButtonThemeData(
+                                                      style: ElevatedButton.styleFrom(
+                                                        backgroundColor:
+                                                            darkBlue,
+                                                        shape: RoundedRectangleBorder(
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                10,
+                                                              ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    child: ElevatedButton(
+                                                      onPressed: () async {
+                                                        await _updateComplaintStatus(
+                                                          complaint,
+                                                        );
+                                                        setLocalState(() {});
+                                                      },
+                                                      child: Text(
+                                                        'Atualizar Status',
+                                                        style: TextStyle(
+                                                          color: background,
+                                                          fontSize: 14,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  )
+                                                  : SizedBox(),
+
+                                              SizedBox(height: 12),
                                               Text(
                                                 style: TextStyle(
                                                   fontWeight: FontWeight.bold,

@@ -13,8 +13,8 @@ Future<Database> getDatabase() async {
         "CREATE TABLE complaints(title TEXT, description TEXT, lat REAL, lon REAL, status INTEGER, likes INTEGER, image BLOB)",
       );
     },
-    onOpen: (Database db) async {
+    /*onOpen: (Database db) async {
       await db.execute("DELETE FROM complaints");
-    },
+    },*/
   );
 }
