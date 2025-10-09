@@ -9,6 +9,11 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:flutter_popup_card/flutter_popup_card.dart';
 
+// Importando o pacote de seleção de arquivos
+import 'package:file_picker/file_picker.dart';
+
+import 'package:permission_handler/permission_handler.dart';
+
 void main() {
   runApp(const MapPage());
 }
@@ -32,6 +37,28 @@ class _MapPageState extends State<MapPage> {
   double _currentZoom = 9.2;
 
   List<Complaint> _complaints = [];
+
+  PlatformFile? _selectedFile;
+
+  Future<void> _selecionarArquivo() async {
+    await [Permission.storage].request();
+
+    FilePickerResult? resultado = await FilePicker.platform.pickFiles(
+      allowMultiple: false,
+      type: FileType.image,
+      withData: true,
+    );
+
+    if (resultado != null && resultado.files.isNotEmpty) {
+      setState(() {
+        _selectedFile = resultado.files.first;
+      });
+    } else {
+      setState(() {
+        _selectedFile = null;
+      });
+    }
+  }
 
   Future<void> _loadComplaints() async {
     final List<Map<dynamic, dynamic>> rawData = await findAll();
@@ -248,7 +275,7 @@ class _MapPageState extends State<MapPage> {
                                     borderRadius: BorderRadius.circular(12.0),
                                   ),
                                   child: SizedBox(
-                                    height: 460,
+                                    height: 600,
                                     width: 300,
                                     child: Padding(
                                       padding: const EdgeInsets.all(16.0),
@@ -300,8 +327,28 @@ class _MapPageState extends State<MapPage> {
                                                   ),
                                                 ],
                                               ),
-                                              const SizedBox(height: 16),
+                                              SizedBox(height: 16),
                                               Text(complaint.description),
+                                              if (complaint.image != null)
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                        bottom: 16.0,
+                                                      ),
+                                                  child: ClipRRect(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          8.0,
+                                                        ),
+                                                    child: Image.memory(
+                                                      complaint.image!,
+                                                      height:
+                                                          150, // Defina uma altura para não quebrar o layout
+                                                      width: double.infinity,
+                                                      fit: BoxFit.cover,
+                                                    ),
+                                                  ),
+                                                ),
                                               const Spacer(),
                                               Text(
                                                 'Likes: ${complaint.likes.toString()}',
@@ -463,171 +510,219 @@ class _MapPageState extends State<MapPage> {
                             borderRadius: BorderRadius.circular(12.0),
                           ),
                           child: SizedBox(
-                            height: 460,
+                            height: 600,
                             width: 300,
                             child: Padding(
                               padding: EdgeInsets.all(16.0),
-                              child: Column(
-                                children: [
-                                  Text(
-                                    'Relatar Problema',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  SizedBox(height: 16),
-                                  SizedBox(
-                                    width: 300,
-                                    child: TextField(
-                                      controller: _titleController,
-                                      decoration: InputDecoration(
-                                        enabledBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                          borderSide: BorderSide.none,
+                              child: StatefulBuilder(
+                                builder: (context, setLocalState) {
+                                  return Column(
+                                    children: [
+                                      Text(
+                                        'Relatar Problema',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
                                         ),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                          borderSide: BorderSide.none,
-                                        ),
-                                        filled: true,
-                                        fillColor: lightGray,
-                                        border: InputBorder.none,
-                                        labelStyle: TextStyle(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                        floatingLabelStyle: TextStyle(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w400,
-                                          fontSize: 16,
-                                        ),
-                                        label: Text("Melhoria Sugerida"),
-                                        focusColor: darkBlue,
                                       ),
-                                    ),
-                                  ),
-                                  SizedBox(height: 24),
-                                  SizedBox(
-                                    width: 300,
-                                    child: TextField(
-                                      controller: _descriptionController,
-                                      maxLength: 200,
-                                      maxLines: 6,
-                                      minLines: 1,
-                                      decoration: InputDecoration(
-                                        focusColor: darkBlue,
-
-                                        enabledBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
+                                      SizedBox(height: 16),
+                                      SizedBox(
+                                        width: 300,
+                                        child: TextField(
+                                          controller: _titleController,
+                                          decoration: InputDecoration(
+                                            enabledBorder: OutlineInputBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                              borderSide: BorderSide.none,
+                                            ),
+                                            focusedBorder: OutlineInputBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                              borderSide: BorderSide.none,
+                                            ),
+                                            filled: true,
+                                            fillColor: lightGray,
+                                            border: InputBorder.none,
+                                            labelStyle: TextStyle(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                            floatingLabelStyle: TextStyle(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w400,
+                                              fontSize: 16,
+                                            ),
+                                            label: Text("Melhoria Sugerida"),
+                                            focusColor: darkBlue,
                                           ),
-                                          borderSide: BorderSide.none,
                                         ),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
+                                      ),
+                                      SizedBox(height: 24),
+                                      SizedBox(
+                                        width: 300,
+                                        child: TextField(
+                                          controller: _descriptionController,
+                                          maxLength: 200,
+                                          maxLines: 4,
+                                          minLines: 1,
+                                          decoration: InputDecoration(
+                                            focusColor: darkBlue,
+
+                                            enabledBorder: OutlineInputBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                              borderSide: BorderSide.none,
+                                            ),
+                                            focusedBorder: OutlineInputBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                              borderSide: BorderSide.none,
+                                            ),
+                                            filled: true,
+
+                                            fillColor: lightGray,
+                                            border: InputBorder.none,
+                                            labelStyle: TextStyle(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                            floatingLabelStyle: TextStyle(
+                                              color: Colors.black,
+
+                                              fontWeight: FontWeight.w400,
+                                              fontSize: 16,
+                                            ),
+
+                                            label: Text("Descrição"),
                                           ),
-                                          borderSide: BorderSide.none,
                                         ),
-                                        filled: true,
-
-                                        fillColor: lightGray,
-                                        border: InputBorder.none,
-                                        labelStyle: TextStyle(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                        floatingLabelStyle: TextStyle(
-                                          color: Colors.black,
-
-                                          fontWeight: FontWeight.w400,
-                                          fontSize: 16,
-                                        ),
-
-                                        label: Text("Descrição"),
                                       ),
-                                    ),
-                                  ),
-                                  Spacer(),
-                                  ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: lightBlue,
-                                      padding: const EdgeInsets.all(20),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(15),
+                                      SizedBox(height: 16),
+                                      ElevatedButtonTheme(
+                                        data: ElevatedButtonThemeData(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: darkBlue,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                            ),
+                                          ),
+                                        ),
+                                        child: ElevatedButton(
+                                          onPressed: () {
+                                            _selecionarArquivo().then((value) {
+                                              setLocalState(() {});
+                                            });
+                                          },
+                                          child: Text(
+                                            'Escolher Arquivo',
+                                            style: TextStyle(
+                                              color: background,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                    onPressed: () async {
-                                      setState(() {
-                                        if (_titleController.text.length > 20) {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).clearSnackBars();
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                "O título é grande demais",
+                                      SizedBox(height: 6),
+                                      if (_selectedFile != null)
+                                        SizedBox(
+                                          width: 200,
+                                          child: Image.memory(
+                                            _selectedFile!.bytes!,
+                                            height: 150,
+                                          ),
+                                        )
+                                      else
+                                        Text(
+                                          'Nenhum arquivo selecionado',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(fontSize: 12),
+                                        ),
+                                      Spacer(),
+                                      ElevatedButton(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: lightBlue,
+                                          padding: const EdgeInsets.all(20),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              15,
+                                            ),
+                                          ),
+                                        ),
+                                        onPressed: () async {
+                                          setState(() {
+                                            if (_titleController.text.length >
+                                                20) {
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).clearSnackBars();
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    "O título é grande demais",
+                                                  ),
+                                                ),
+                                              );
+                                            } else if (_titleController
+                                                    .text
+                                                    .isNotEmpty &&
+                                                _descriptionController
+                                                    .text
+                                                    .isNotEmpty) {
+                                              final newComplaint = Complaint(
+                                                title: _titleController.text,
+                                                description:
+                                                    _descriptionController.text,
+                                                lat: tappedPoint!.latitude,
+                                                lon: tappedPoint!.longitude,
+                                                likes: 0,
+                                                status: 1,
+                                                image: _selectedFile?.bytes,
+                                              );
+                                              _insertNewComplaint(
+                                                (newComplaint),
+                                              );
+
+                                              _selectedFile = null;
+                                              tappedPoint = null;
+                                              _titleController.text = "";
+                                              _descriptionController.text = "";
+                                              Navigator.pop(context);
+                                            } else {
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).clearSnackBars();
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    "Preencha os dois campos para continuar",
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                          });
+                                        },
+                                        child: SizedBox(
+                                          width: 260,
+                                          height: 18,
+                                          child: Center(
+                                            child: Text(
+                                              "Enviar",
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: Colors.white,
                                               ),
                                             ),
-                                          );
-                                        } else if (_titleController
-                                                .text
-                                                .isNotEmpty &&
-                                            _descriptionController
-                                                .text
-                                                .isNotEmpty) {
-                                          final newComplaint = Complaint(
-                                            title: _titleController.text,
-                                            description:
-                                                _descriptionController.text,
-                                            lat: tappedPoint!.latitude,
-                                            lon: tappedPoint!.longitude,
-                                            likes: 0,
-                                            status: 1,
-                                          );
-                                          _insertNewComplaint((newComplaint));
-
-                                          tappedPoint = null;
-                                          _titleController.text = "";
-                                          _descriptionController.text = "";
-                                          Navigator.pop(context);
-                                        } else {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).clearSnackBars();
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                "Preencha os dois campos para continuar",
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                      });
-                                    },
-                                    child: SizedBox(
-                                      width: 260,
-                                      height: 18,
-                                      child: Center(
-                                        child: Text(
-                                          "Enviar",
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            color: Colors.white,
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  ),
-                                ],
+                                    ],
+                                  );
+                                },
                               ),
                             ),
                           ),

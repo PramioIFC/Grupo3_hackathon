@@ -10,7 +10,7 @@ Future<Database> getDatabase() async {
     version: 1,
     onCreate: (Database db, int version) async {
       await db.execute(
-        "CREATE TABLE complaints(title TEXT, description TEXT, lat REAL, lon REAL, status INTEGER, likes INTEGER)",
+        "CREATE TABLE complaints(title TEXT, description TEXT, lat REAL, lon REAL, status INTEGER, likes INTEGER, image BLOB)",
       );
     },
     onOpen: (Database db) async {

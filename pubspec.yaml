@@ -16,6 +16,8 @@ dependencies:
   flutter_popup_card: ^0.0.6
   sqflite_common_ffi: ^2.3.6
   sqflite: ^2.4.2
+  file_picker: ^10.3.3
+  permission_handler: ^12.0.1
 
 dev_dependencies:
   flutter_test:

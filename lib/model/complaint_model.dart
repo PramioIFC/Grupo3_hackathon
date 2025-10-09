@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 class Complaint {
   String title;
   String description;
@@ -5,6 +7,7 @@ class Complaint {
   double lon;
   int status;
   int likes;
+  final Uint8List? image;
 
   Complaint({
     required this.title,
@@ -13,6 +16,7 @@ class Complaint {
     required this.lon,
     required this.status,
     required this.likes,
+    this.image,
   });
 
   Map<String, Object?> toMap() {
@@ -23,6 +27,7 @@ class Complaint {
       'lon': lon,
       'status': status,
       'likes': likes,
+      'image': image,
     };
   }
 
@@ -39,6 +44,7 @@ class Complaint {
       lon: map['lon'],
       likes: map['likes'],
       status: map['status'],
+      image: map['image'],
     );
   }
 }
