@@ -31,3 +31,6 @@ flutter:
     - assets/Logo.png
     - assets/Icon.png
     - assets/Circle.png
+    - assets/ProblemPin.png
+    - assets/StarPin.png
+    - assets/WorkPin.png

@@ -192,8 +192,13 @@ class _MapPageState extends State<MapPage> {
         leadingWidth: 80,
         actions: [
           Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Image.asset('assets/Icon.png', fit: BoxFit.contain),
+            padding: EdgeInsets.all(8.0),
+            child: Column(
+              children: [
+                Icon(Icons.account_circle_sharp, size: 50, color: gray),
+                Text(dev ? "Dev" : "Usuário", style: TextStyle(fontSize: 10)),
+              ],
+            ),
           ),
         ],
       ),
@@ -262,7 +267,7 @@ class _MapPageState extends State<MapPage> {
                       ? Marker(
                         point: LatLng(complaint.lat, complaint.lon),
                         width: 80,
-                        height: 80,
+                        height: 90,
                         child: GestureDetector(
                           onTap: () {
                             showPopupCard(
@@ -309,17 +314,17 @@ class _MapPageState extends State<MapPage> {
                                                               ? Colors.red
                                                               : (complaint.status ==
                                                                       2
-                                                                  ? Colors
-                                                                      .orange
+                                                                  ? Colors.amber
                                                                   : Colors
-                                                                      .green),
+                                                                      .orange),
                                                       size: 30,
                                                     ),
                                                   ),
-                                                  const SizedBox(width: 10),
+                                                  SizedBox(width: 10),
+
                                                   Text(
                                                     complaint.title,
-                                                    style: const TextStyle(
+                                                    style: TextStyle(
                                                       fontSize: 20,
                                                       fontWeight:
                                                           FontWeight.bold,
@@ -328,6 +333,16 @@ class _MapPageState extends State<MapPage> {
                                                 ],
                                               ),
                                               SizedBox(height: 16),
+                                              complaint.status == 3
+                                                  ? Text(
+                                                    "Problema Resolvido",
+                                                    style: TextStyle(
+                                                      color: Colors.green,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
+                                                  )
+                                                  : SizedBox(),
                                               Text(complaint.description),
                                               if (complaint.image != null)
                                                 Padding(
@@ -342,8 +357,7 @@ class _MapPageState extends State<MapPage> {
                                                         ),
                                                     child: Image.memory(
                                                       complaint.image!,
-                                                      height:
-                                                          150, // Defina uma altura para não quebrar o layout
+                                                      height: 150,
                                                       width: double.infinity,
                                                       fit: BoxFit.cover,
                                                     ),
@@ -351,6 +365,9 @@ class _MapPageState extends State<MapPage> {
                                                 ),
                                               const Spacer(),
                                               Text(
+                                                style: TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                ),
                                                 'Likes: ${complaint.likes.toString()}',
                                               ),
                                               const SizedBox(height: 10),
@@ -402,7 +419,7 @@ class _MapPageState extends State<MapPage> {
                           },
                           child: Column(
                             children: [
-                              Icon(
+                              /*Icon(
                                 complaint.status == 1
                                     ? Icons.report_problem_rounded
                                     : (complaint.status == 2
@@ -419,6 +436,18 @@ class _MapPageState extends State<MapPage> {
                                         .toDouble()
                                         .clamp(20, 40)
                                         .toDouble(),
+                              ),*/
+                              Image.asset(
+                                height:
+                                    complaint.likes
+                                        .toDouble()
+                                        .clamp(30, 50)
+                                        .toDouble(),
+                                complaint.status == 1
+                                    ? 'assets/ProblemPin.png'
+                                    : (complaint.status == 2
+                                        ? 'assets/WorkPin.png'
+                                        : 'assets/StarPin.png'),
                               ),
                               Container(
                                 alignment: Alignment.center,
